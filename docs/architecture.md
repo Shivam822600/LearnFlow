@@ -26,14 +26,8 @@ Access is handled via specialized middleware (`src/middleware/auth.js`):
 
 ---
 
-## 4. Edge Cases & Solutions
-1.  **Session Overlap**: Prevented by `sessionController.js` logic which forbids assigning an admin to a new session if they already have an active one.
-2.  **Late Enrollments**: The `expires_at` date is tied to the session's absolute `end_date`, not the payment time. Users joining on day 25 still expire on day 30.
-3.  **Payment Failure Atomicity**: Database transactions ensure that if the Stripe charge succeeds but the DB write fails, a reconciliation service or webhook (`handleWebhook`) can reverse/refund the charge.
-4.  **No Active Admin Scenario**: Profile completion is blocked by `requireActiveSession` if no sessions are currently 'active'.
-5.  **Simultaneous Access**: Unique constraints on the `user_content_access` table prevent a user from "double consuming" content on the same day via race conditions.
-6.  **Admin Expiry**: When an admin's session expires, their content becomes "Read-Only" for existing users, and they cannot create new content without a new session.
-7.  **Timezone Shifts**: The system uses `TIMESTAMPTZ` and consistent `accessed_date` (CURRENT_DATE) in the database to avoid "extra access" bugs near midnight.
-8.  **Concurrent Quiz Submissions**: If a user submits a quiz twice rapidly, both are saved but the scoring logic remains deterministic based on the timestamp.
-9.  **Organization Sponsorship Conflict**: If a user is already enrolled, the sponsorship API blocks the transaction to prevent double-payment.
-10. **Data Loss on Expiry**: History is preserved by using `status` flags (`active` -> `expired`) instead of deleting rows from the `enrollments` table.
+## 4. Operational Deliverables
+Detailed operational strategies are maintained in separate documents to ensure full compliance with the system design requirements:
+
+- **[Session Lifecycle Strategy](./session_lifecycle.md)**: Handling active/expired states, user access control, and re-enrollment logic.
+- **[Edge Cases & Solutions](./edge_cases.md)**: Exhaustive list of 10+ identified scenarios and their technical mitigations.

@@ -134,6 +134,14 @@ const createAdmin = asyncHandler(async (req, res) => {
   const { email, password, full_name } = req.body;
   const passwordHash = await bcrypt.hash(password, 12);
 
+  // Enforce "Only one Superadmin exists in the system"
+  if (req.body.role === 'superadmin') {
+    const superCount = await query("SELECT COUNT(*) FROM users WHERE role = 'superadmin'");
+    if (parseInt(superCount.rows[0].count) > 0) {
+      return res.status(400).json({ error: 'LIMIT_REACHED', message: 'Only one Superadmin can exist in the system' });
+    }
+  }
+
   const result = await query(
     `INSERT INTO users (email, password_hash, role, full_name, profile_completed)
      VALUES ($1, $2, 'admin', $3, true)

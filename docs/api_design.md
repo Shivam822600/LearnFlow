@@ -5,9 +5,10 @@ This document details the design for the four primary business flows required fo
 ---
 
 ## 1. User Registration
-Allows new users to create an account. All new accounts default to the `user` role.
+Allows new users to create an account independently. All new accounts default to the `user` role.
 
 - **Endpoint**: `POST /api/v1/auth/register`
+- **Method**: `POST`
 - **Auth**: None
 - **Sample Request**:
 ```json
@@ -30,10 +31,11 @@ Allows new users to create an account. All new accounts default to the `user` ro
 
 ---
 
-## 2. Complete Profile
+## 2. Complete Profile (Admin-dependent)
 Users must complete their profile before enrolling. This is gated by the existence of an active admin session.
 
 - **Endpoint**: `PUT /api/v1/users/me/profile`
+- **Method**: `PUT`
 - **Auth**: User JWT
 - **Sample Request**:
 ```json
@@ -44,7 +46,7 @@ Users must complete their profile before enrolling. This is gated by the existen
 }
 ```
 - **Key Validations**:
-  - **Admin-dependent**: Middleware checks `SELECT id FROM sessions WHERE status = 'active'`. If none, returns `403 NO_ACTIVE_SESSION`.
+  - **Admin-dependent**: Middleware checks for at least one `active` session. If none, returns `403 NO_ACTIVE_SESSION`.
 - **Sample Response (200)**:
 ```json
 {
@@ -56,9 +58,10 @@ Users must complete their profile before enrolling. This is gated by the existen
 ---
 
 ## 3. Session Enrollment
-Users self-pay to join a session.
+Users self-pay to join a session. Requires a completed profile.
 
 - **Endpoint**: `POST /api/v1/sessions/:session_id/enroll`
+- **Method**: `POST`
 - **Auth**: User JWT
 - **Sample Request**:
 ```json
@@ -83,9 +86,10 @@ Users self-pay to join a session.
 ---
 
 ## 4. Organization Sponsorship
-Superadmins can enroll users on behalf of an organization.
+Superadmins can enroll users on behalf of a sponsoring organization.
 
 - **Endpoint**: `POST /api/v1/organizations/:org_id/sponsor`
+- **Method**: `POST`
 - **Auth**: Superadmin JWT
 - **Sample Request**:
 ```json
@@ -97,7 +101,7 @@ Superadmins can enroll users on behalf of an organization.
 ```
 - **Key Validations**:
   - Target user must have a completed profile.
-  - Org must be active.
+  - Organization must be `is_active: true`.
 - **Sample Response (201)**:
 ```json
 {
